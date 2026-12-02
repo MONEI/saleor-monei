@@ -40,7 +40,7 @@ The app requires Saleor 3.23 or later in the 3.x series.
 2. Enter a name. Select **Test** or **Live**.
 3. Select the payment methods to offer. Enable these methods in your MONEI account.
 4. Use one of these methods to supply credentials.
-   - Select **Connect with MONEI**. Approve access in the MONEI window. Wait for Saleor Dashboard to show **MONEI credentials saved**.
+   - Select **Connect with MONEI**. Approve access in the MONEI window. The MONEI window and Saleor Dashboard show the result for each mode, for example **Test connected.**
    - Enter a MONEI API key for the selected mode. Select **Save configuration**.
 5. In **Channel mappings**, select a configuration for each channel that accepts MONEI payments.
 
