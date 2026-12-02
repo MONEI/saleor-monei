@@ -9,7 +9,7 @@
 <p align="center">
   Accept card payments, Bizum, Apple Pay, Google Pay, PayPal, MB WAY, and Multibanco in your Saleor store.
   <br />
-  <a href="https://docs.monei.com"><strong>Documentation &rarr;</strong></a>
+  <a href="https://docs.monei.com/e-commerce/saleor/"><strong>Documentation &rarr;</strong></a>
   <br />
   <br />
   <a href="https://github.com/MONEI/saleor-monei/actions/workflows/ci.yaml"><img src="https://github.com/MONEI/saleor-monei/actions/workflows/ci.yaml/badge.svg" alt="CI" /></a>
@@ -30,7 +30,7 @@ This [Saleor App](https://docs.saleor.io/developer/extending/apps/overview) inte
 The app requires Saleor 3.23 or later in the 3.x series.
 
 1. In Saleor Dashboard, open **Apps** and select **Install external app**.
-2. Enter the manifest URL, `<PUBLIC_BASE_URL>/api/manifest`. Use the HTTPS URL of the app.
+2. Enter the manifest URL `https://saleor.monei.com/api/manifest`. MONEI hosts this app. If you host the app yourself, use `<PUBLIC_BASE_URL>/api/manifest` (see [Self-hosting](#self-hosting)).
 3. Approve the installation. Saleor uses the manifest to register the webhooks. The app requests `MANAGE_USERS` to link Saleor users with MONEI customers and to delete the linked customers when a user is deleted.
 4. Open **MONEI** in Saleor Dashboard.
 
