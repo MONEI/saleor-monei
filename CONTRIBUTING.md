@@ -54,3 +54,13 @@ GitHub Actions uses the repository secrets `MONEI_TEST_API_KEY`, `PAYPAL_SANDBOX
 4. Run `make e2e-stop` to remove the test stack and close the tunnels.
 
 The test opens HTTPS tunnels for Saleor and the storefront. It installs the deployed app, saves a test configuration and channel mapping in Saleor Dashboard, and completes a hosted card payment.
+
+## Release
+
+Run `npm publish` from `packages/storefront` to publish the first version by hand. The package must exist on npm before you can add a trusted publisher in its settings.
+
+On npmjs.com, open the settings for `@monei-js/saleor`. Add a GitHub Actions trusted publisher. Set the organization to `MONEI`, the repository to `saleor-monei`, and the workflow filename to `publish.yml`. Allow direct `npm publish`.
+
+1. Increase the versions in `package.json`, `service/package.json`, and `packages/storefront/package.json`.
+2. Publish a GitHub release with the tag `v<version>`.
+3. GitHub Actions publishes `@monei-js/saleor` to npm. Pre-release versions use the npm tag `next`.

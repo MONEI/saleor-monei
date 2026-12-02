@@ -6,6 +6,10 @@
     "url": "git+https://github.com/MONEI/saleor-monei.git",
     "directory": "packages/storefront"
   },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "files": [
     "dist"
   ],
