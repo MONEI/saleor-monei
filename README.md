@@ -29,7 +29,7 @@ This [Saleor App](https://docs.saleor.io/developer/extending/apps/overview) inte
 
 The app requires Saleor 3.23 or later in the 3.x series.
 
-1. In Saleor Dashboard, open **Apps** and select **Install external app**.
+1. In Saleor Dashboard, open **Extensions**. Select **Add Extension**. Select **Install from manifest**.
 2. Enter the manifest URL `https://saleor.monei.com/api/manifest`. MONEI hosts this app. If you host the app yourself, use `<PUBLIC_BASE_URL>/api/manifest` (see [Self-hosting](#self-hosting)).
 3. Approve the installation. Saleor uses the manifest to register the webhooks. The app requests `MANAGE_USERS` to link Saleor users with MONEI customers and to delete the linked customers when a user is deleted.
 4. Open **MONEI** in Saleor Dashboard.

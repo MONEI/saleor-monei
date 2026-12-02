@@ -18,7 +18,7 @@ After `make dev`, create a Saleor staff user. Enter the email address and passwo
 docker compose --profile dev exec saleor-api python manage.py createsuperuser
 ```
 
-Open Saleor Dashboard at `http://localhost:9000/` and sign in. In **Apps**, select **Install external app**. Enter `http://app.saleor.test:3000/api/manifest`. Saleor can resolve `app.saleor.test` on the Compose network. From your host, use `http://localhost:3000/api/manifest` to read the manifest, and `http://localhost:8000/graphql/` to call the Saleor API.
+Open Saleor Dashboard at `http://localhost:9000/` and sign in. Open **Extensions**. Select **Add Extension**. Select **Install from manifest**. Enter `http://app.saleor.test:3000/api/manifest`. Saleor can resolve `app.saleor.test` on the Compose network. From your host, use `http://localhost:3000/api/manifest` to read the manifest, and `http://localhost:8000/graphql/` to call the Saleor API.
 
 The configuration page needs HTTPS to receive an App Bridge token. Use `make e2e` to test the page through the HTTPS tunnel. Use `docker compose --profile dev down` to stop the development stack.
 
