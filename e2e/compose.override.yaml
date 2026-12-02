@@ -1,5 +1,7 @@
 services:
   app:
+    environment:
+      MONEI_CONNECT_URL: https://connect-broker.test
     command:
       - bash
       - -o
