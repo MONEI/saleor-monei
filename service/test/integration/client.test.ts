@@ -21,7 +21,7 @@ it("uses the right tenant's key for calls interleaved A, B, A", async () => {
   const seen: string[] = [];
 
   const mock = nock(api, {
-    reqheaders: { "user-agent": `MONEI/Saleor/1.0.0 (Saleor v3.23.50; Node ${process.version})` },
+    reqheaders: { "user-agent": `MONEI/Saleor/1.0.1 (Saleor v3.23.50; Node ${process.version})` },
   })
     .get(allowedMethods)
     .times(3)
