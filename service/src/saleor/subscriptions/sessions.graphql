@@ -1,0 +1,103 @@
+subscription PaymentGatewayInitializeSession {
+  event {
+    ... on PaymentGatewayInitializeSession {
+      ...WebhookContext
+      sourceObject {
+        ... on Checkout {
+          channel {
+            id
+            currencyCode
+          }
+        }
+        ... on Order {
+          channel {
+            id
+            currencyCode
+          }
+        }
+      }
+    }
+  }
+}
+
+subscription TransactionInitializeSession {
+  event {
+    ... on TransactionInitializeSession {
+      ...WebhookContext
+      idempotencyKey
+      data
+      customerIpAddress
+      action {
+        actionType
+        amount
+        currency
+      }
+      transaction {
+        id
+        chargedAmount {
+          amount
+        }
+        refundedAmount {
+          amount
+        }
+      }
+      sourceObject {
+        __typename
+        ... on Checkout {
+          id
+          email
+          channel {
+            id
+            slug
+          }
+          user {
+            ...PaymentCustomer
+          }
+          billingAddress {
+            ...PaymentAddress
+          }
+          shippingAddress {
+            ...PaymentAddress
+          }
+        }
+        ... on Order {
+          id
+          email: userEmail
+          channel {
+            id
+            slug
+          }
+          user {
+            ...PaymentCustomer
+          }
+          billingAddress {
+            ...PaymentAddress
+          }
+          shippingAddress {
+            ...PaymentAddress
+          }
+        }
+      }
+    }
+  }
+}
+
+subscription TransactionProcessSession {
+  event {
+    ... on TransactionProcessSession {
+      ...WebhookContext
+      action {
+        actionType
+      }
+      transaction {
+        id
+        chargedAmount {
+          amount
+        }
+        refundedAmount {
+          amount
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+mutation ReportTransactionEvent(
+  $id: ID!
+  $type: TransactionEventTypeEnum!
+  $pspReference: String!
+  $amount: PositiveDecimal!
+  $availableActions: [TransactionActionEnum!]
+  $message: String
+) {
+  transactionEventReport(
+    id: $id
+    type: $type
+    pspReference: $pspReference
+    amount: $amount
+    availableActions: $availableActions
+    message: $message
+  ) {
+    alreadyProcessed
+    errors {
+      code
+    }
+  }
+}
+
+query ReadTransactionCharge($id: ID!) {
+  transaction(id: $id) {
+    chargedAmount {
+      amount
+    }
+    refundedAmount {
+      amount
+    }
+  }
+}

@@ -1,0 +1,5 @@
+query ReadCustomerIdentity($id: ID!) {
+  user(id: $id) {
+    ...CustomerIdentity
+  }
+}

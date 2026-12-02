@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM"],
+    "types": ["node"],
+    "paths": { "@monei-js/saleor": ["../packages/storefront/src/index.ts"] }
+  },
+  "include": [
+    "playwright.config.ts",
+    "scripts/**/*.ts",
+    "specs/**/*.ts",
+    "storefront/**/*.ts",
+    "test/**/*.ts"
+  ]
+}

@@ -1,0 +1,14 @@
+services:
+  app:
+    command:
+      - bash
+      - -o
+      - pipefail
+      - -c
+      - umask 077 && pnpm dev 2>&1 | tee -a e2e/.generated/app.log
+
+  saleor-worker:
+    environment:
+      DJANGO_SETTINGS_MODULE: saleor_e2e_settings
+    volumes:
+      - ./e2e/saleor_settings.py:/app/saleor_e2e_settings.py:ro

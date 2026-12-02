@@ -1,0 +1,50 @@
+subscription TransactionChargeRequested {
+  event {
+    ... on TransactionChargeRequested {
+      ...WebhookContext
+      idempotencyKey
+      transaction {
+        id
+      }
+      action {
+        amount
+        currency
+      }
+    }
+  }
+}
+
+subscription TransactionCancelationRequested {
+  event {
+    ... on TransactionCancelationRequested {
+      ...WebhookContext
+      idempotencyKey
+      transaction {
+        id
+      }
+      action {
+        amount
+        currency
+      }
+    }
+  }
+}
+
+subscription TransactionRefundRequested {
+  event {
+    ... on TransactionRefundRequested {
+      ...WebhookContext
+      idempotencyKey
+      transaction {
+        id
+        refundedAmount {
+          amount
+        }
+      }
+      action {
+        amount
+        currency
+      }
+    }
+  }
+}

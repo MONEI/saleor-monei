@@ -1,0 +1,96 @@
+name: E2E
+
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      MONEI_TEST_API_KEY:
+        required: true
+      PAYPAL_SANDBOX_EMAIL:
+        required: true
+      PAYPAL_SANDBOX_PASSWORD:
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-sandbox
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    name: Saleor ${{ matrix.saleor }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      E2E_PROJECT: saleor-monei-ci-e2e
+      SALEOR_VERSION: ${{ matrix.saleor }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        saleor: >-
+          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+          && '["3.23", "latest-3.x"]' || '["3.23"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve the latest stable Saleor 3.x image tag
+        if: matrix.saleor == 'latest-3.x'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          version=$(gh api --paginate 'repos/saleor/saleor/releases?per_page=100' \
+            --jq '.[] | select(.prerelease == false and .draft == false) | .tag_name' \
+            | awk '/^3\.[0-9]+\.[0-9]+$/' \
+            | sort -Vu | tail -n 1)
+          test -n "$version"
+          printf 'SALEOR_VERSION=%s\n' "$version" >> "$GITHUB_ENV"
+      - name: Configure the MONEI test key
+        id: credentials
+        env:
+          MONEI_TEST_API_KEY: ${{ secrets.MONEI_TEST_API_KEY }}
+          PAYPAL_SANDBOX_EMAIL: ${{ secrets.PAYPAL_SANDBOX_EMAIL }}
+          PAYPAL_SANDBOX_PASSWORD: ${{ secrets.PAYPAL_SANDBOX_PASSWORD }}
+        run: |
+          for name in MONEI_TEST_API_KEY PAYPAL_SANDBOX_EMAIL PAYPAL_SANDBOX_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::$name is required for the e2e suite"
+              exit 1
+            fi
+          done
+          umask 077
+          printf '%s=%s\n' \
+            MONEI_TEST_API_KEY "$MONEI_TEST_API_KEY" \
+            PAYPAL_SANDBOX_EMAIL "$PAYPAL_SANDBOX_EMAIL" \
+            PAYPAL_SANDBOX_PASSWORD "$PAYPAL_SANDBOX_PASSWORD" > e2e/.env
+      - name: Run the e2e suite
+        run: make e2e > "$RUNNER_TEMP/saleor-e2e.log" 2>&1
+      - name: Scan artifacts and print masked logs
+        id: scan
+        if: ${{ !cancelled() && steps.credentials.outcome == 'success' }}
+        shell: bash
+        run: |
+          docker compose -p "$E2E_PROJECT" --profile e2e logs --no-color app 2>&1 \
+            | docker compose -p "$E2E_PROJECT" --profile e2e --env-file e2e/.env \
+                run --rm --no-deps -T --volume "$RUNNER_TEMP/saleor-e2e.log:/e2e-run.log:ro" \
+                playwright node scripts/scan-logs.ts /e2e-run.log
+      - name: Upload the Playwright report and traces
+        if: ${{ failure() && steps.scan.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-saleor-${{ matrix.saleor }}
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 3
+      - name: Stop the e2e stack
+        if: ${{ always() && steps.credentials.outcome == 'success' }}
+        run: |
+          rm -f e2e/.env "$RUNNER_TEMP/saleor-e2e.log"
+          make e2e-stop
