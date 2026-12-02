@@ -9,7 +9,8 @@ import {
   dashboardToken,
   requestDashboardToken,
 } from "./messages.ts";
-import { renderConnectPage, connectState, hashConnectValue, getNonceCookieName, type ConnectService } from "./service.ts";
+import { connectPageTitles, renderConnectPage } from "./page.ts";
+import { connectState, hashConnectValue, getNonceCookieName, type ConnectService } from "./service.ts";
 
 const beginInput = z.strictObject({ state: connectState });
 
@@ -18,15 +19,27 @@ export function createConnectBeginHandler(service: ConnectService) {
   return async (request: Request) => {
     if (request.method === "GET") {
       const state = connectState.safeParse(new URL(request.url).searchParams.get("state")).data;
-      if (!state) return renderConnectPage("This Connect link is invalid.", undefined, 400);
-      return renderConnectPage(
-        "Waiting for the Saleor dashboard…",
-        `
+      if (!state) {
+        return renderConnectPage({
+          state: "refused",
+          message: "This Connect link is invalid.",
+          status: 400,
+        });
+      }
+      return renderConnectPage({
+        state: "waiting",
+        message: "Waiting for the Saleor dashboard…",
+        script: `
 const origin = ${JSON.stringify(origin)};
 const state = ${JSON.stringify(state)};
 const opener = window.opener;
 const status = document.getElementById("status");
-function fail(message) {
+const titles = ${JSON.stringify(connectPageTitles)};
+function fail(message, pageState = "failed") {
+  const card = document.querySelector("main");
+  card.dataset.state = pageState;
+  card.querySelector("h1").textContent = titles[pageState];
+  document.title = titles[pageState] + " · MONEI";
   status.textContent = message;
   opener?.postMessage({ type: ${JSON.stringify(connectFailed)}, state, message }, origin);
 }
@@ -47,7 +60,7 @@ async function receive(event) {
       body: JSON.stringify({ state }),
     });
     const result = await response.json();
-    if (!response.ok) return fail(result.error);
+    if (!response.ok) return fail(result.error, response.status === 403 ? "refused" : "failed");
     window.location.replace(result.url);
   } catch {
     fail("Could not contact the Saleor app. Start Connect again.");
@@ -65,7 +78,7 @@ if (!opener || opener.closed) {
   opener.postMessage({ type: ${JSON.stringify(requestDashboardToken)}, state }, origin);
 }
 `,
-      );
+      });
     }
     if (request.method !== "POST") return fail(405, "Use GET or POST to open Connect.");
 

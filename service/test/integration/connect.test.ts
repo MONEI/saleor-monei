@@ -216,6 +216,54 @@ it("keeps the begin state and PKCE challenge linked to the exchange and saves bo
   });
 });
 
+it("saves test credentials and reports the live refusal when MONEI has not approved the account", async () => {
+  const attempt = await begin(await start());
+  exchange({ test: testCredentials, errors: { live: "not_approved" } });
+  probe(testCredentials, "test");
+
+  const response = await callback(attempt.state, attempt.cookie);
+  expect(response.status).toBe(200);
+  const html = await response.text();
+  expect(html).toContain("<h1>MONEI is connected</h1>");
+  expect(html).toContain("<span>Test connected.</span>");
+  expect(html).toContain("<span>Live: Live keys are available after MONEI approves your account.</span>");
+  expect((await configs.get(shop.installationId, attempt.configId))?.credentials).toEqual({
+    test: { accountId: "test-account", key: expect.any(String), secret: expect.any(String) },
+  });
+  const displayed = await dashboard(`config/${attempt.configId}`, shop);
+  expect(displayed.status).toBe(200);
+  expect(await displayed.json()).toMatchObject({
+    connectAttemptId: attempt.attemptId,
+    connectSummary: "Test connected. Live: Live keys are available after MONEI approves your account.",
+    credential: { type: "connect", mode: "test", accountId: "test-account", keyLast4: "1234" },
+  });
+});
+
+it("reports both mode refusals and saves nothing when the broker issues no credentials", async () => {
+  const attempt = await begin(await start());
+  exchange({ errors: { test: "no_test_account", live: "not_approved" } });
+
+  const response = await callback(attempt.state, attempt.cookie);
+  expect(response.status).toBe(502);
+  const html = await response.text();
+  expect(html).toContain("<h1>MONEI could not complete this connection</h1>");
+  expect(html).toContain("<span>Test: This MONEI account has no test account.</span>");
+  expect(html).toContain("<span>Live: Live keys are available after MONEI approves your account.</span>");
+  expect(await configs.get(shop.installationId, attempt.configId)).toBeUndefined();
+});
+
+it("reports a generic problem for an unknown broker code", async () => {
+  const attempt = await begin(await start());
+  exchange({ test: testCredentials, errors: { live: "future_refusal" } });
+  probe(testCredentials, "test");
+
+  const response = await callback(attempt.state, attempt.cookie);
+  expect(response.status).toBe(200);
+  const html = await response.text();
+  expect(html).toContain("<span>Live: MONEI could not complete the connection. Start Connect again.</span>");
+  expect(html).not.toContain("future_refusal");
+});
+
 it("exchanges the code only once when two callbacks arrive concurrently", async () => {
   const attempt = await begin(await start());
   const broker = exchange({ test: testCredentials });
@@ -275,19 +323,22 @@ it("requires the cookie for the same attempt and leaves the state usable by the 
   expect((await callback(attempt.state, attempt.cookie)).status).toBe(200);
 });
 
-it("keeps the manual key when one mode's credential probe fails after exchange", async () => {
-  const { configId, credential } = await seedManualConfig();
+it("keeps the live key when its probe fails and saves the verified test credentials", async () => {
+  const { configId, credential } = await seedManualConfig("live");
   const attempt = await begin(await start({ configId }));
   exchange({ test: testCredentials, live: liveCredentials });
   const test = probe(testCredentials, "test");
   const live = probe(liveCredentials, "live", 401);
 
   const response = await callback(attempt.state, attempt.cookie);
-  expect(response.status).toBe(502);
+  expect(response.status).toBe(200);
   expect(await response.text()).toContain("could not verify the credentials for live mode");
   expect(test.isDone() && live.isDone()).toBe(true);
   const stored = await configs.get(shop.installationId, configId);
-  expect(stored?.credentials).toEqual({ test: credential });
+  expect(stored?.credentials).toEqual({
+    test: { accountId: "test-account", key: expect.any(String), secret: expect.any(String) },
+    live: credential,
+  });
 });
 
 it("keeps the old credentials when the live offer probes as test mode", async () => {

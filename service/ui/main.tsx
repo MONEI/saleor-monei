@@ -19,6 +19,7 @@ export type Config = ConfigFields & {
   configId: string;
   credential?: { type: "connect" | "manual"; accountId: string; keyLast4: string };
   connectAttemptId?: string;
+  connectSummary?: string;
 };
 type ConfigData = {
   configs: Config[];
@@ -352,7 +353,7 @@ function Configuration() {
             <Button variant="tertiary" onClick={connect.dismiss}>Dismiss</Button>
           </div>
         )}
-        {connect.connected && <p role="status">MONEI credentials saved.</p>}
+        {connect.resultMessage && <p role="status">{connect.resultMessage}</p>}
         {!data && !error && (
           <p role="status">
             {window.parent === window
