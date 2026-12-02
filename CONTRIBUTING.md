@@ -45,3 +45,12 @@ To keep the test stack running between test runs, use `make e2e-start` once. Run
 The default Saleor version is 3.23. To test a different API version, set `SALEOR_VERSION`. To set the dashboard image tag separately, use `SALEOR_DASHBOARD_VERSION`.
 
 GitHub Actions uses the repository secrets `MONEI_TEST_API_KEY`, `PAYPAL_SANDBOX_EMAIL` and `PAYPAL_SANDBOX_PASSWORD`. It runs the end-to-end suite for eligible pull requests from this repository. Scheduled runs also test the latest stable Saleor 3.x release.
+
+## Test a deployed stage
+
+1. Set `MONEI_TEST_API_KEY` in `e2e/.env`. Use a MONEI test account that has card payments enabled.
+2. Run `make smoke-remote E2E_APP_URL=https://app.example.com`. Replace the example with the HTTPS origin of the deployed app.
+3. Use the transaction ID from the test output to find `callback_event_reported` with `signature` set to `verified` in the stage's callback Lambda logs. Check all app Lambda logs for errors during the test.
+4. Run `make e2e-stop` to remove the test stack and close the tunnels.
+
+The test opens HTTPS tunnels for Saleor and the storefront. It installs the deployed app, saves a test configuration and channel mapping in Saleor Dashboard, and completes a hosted card payment.

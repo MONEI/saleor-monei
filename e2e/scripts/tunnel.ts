@@ -2,14 +2,13 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { setTimeout } from "node:timers/promises";
 import { compose, generatedDirectory, generatedEnvFile } from "./compose.ts";
 
-const tunnelServices = ["cloudflared", "cloudflared-storefront"] as const;
 const quickTunnelUrl = /https:\/\/[a-z0-9-]+\.trycloudflare\.com\b/;
-const quickTunnelHost = /\b[a-z0-9-]+\.trycloudflare\.com\b/gi;
+export const quickTunnelHost = /\b[a-z0-9-]+\.trycloudflare\.com\b/gi;
 const requestFailed = /failed to request quick tunnel|\b429\b/i;
 const registrationTimeout = 30_000;
 const retryDelays = [15_000, 30_000, 60_000];
 
-type TunnelService = (typeof tunnelServices)[number];
+type TunnelService = "cloudflared" | "cloudflared-saleor" | "cloudflared-storefront";
 
 function readTunnelLogs(service: TunnelService, options: string[] = []) {
   return compose(["logs", "--no-color", "--no-log-prefix", ...options, service], { capture: true });
@@ -41,7 +40,7 @@ async function connectTunnel(service: TunnelService) {
   return url;
 }
 
-function printTunnelDiagnostics() {
+function printTunnelDiagnostics(tunnelServices: TunnelService[]) {
   for (const service of tunnelServices) {
     let logs: string;
     try {
@@ -54,19 +53,29 @@ function printTunnelDiagnostics() {
   }
 }
 
-export async function startTunnels() {
+export async function startTunnels(appOrigin?: string) {
+  const tunnelServices: TunnelService[] = [
+    appOrigin ? "cloudflared-saleor" : "cloudflared",
+    "cloudflared-storefront",
+  ];
   compose(["up", "-d", ...tunnelServices]);
-  const [publicBaseUrl, storefrontUrl] = await Promise.all(tunnelServices.map(connectTunnel));
-  if (!publicBaseUrl || !storefrontUrl) {
-    printTunnelDiagnostics();
+  const [appOrSaleorUrl, storefrontUrl] = await Promise.all(tunnelServices.map(connectTunnel));
+  if (!appOrSaleorUrl || !storefrontUrl) {
+    printTunnelDiagnostics(tunnelServices);
     throw new Error("Timed out waiting for the Cloudflare quick tunnels to connect");
   }
+  const publicBaseUrl = appOrigin ?? appOrSaleorUrl;
+  const saleorPublicUrl = appOrigin ? `${appOrSaleorUrl}/` : undefined;
+  const env = [`PUBLIC_BASE_URL=${publicBaseUrl}`, `E2E_STOREFRONT_URL=${storefrontUrl}`];
+  if (saleorPublicUrl) {
+    env.push(
+      `SALEOR_PUBLIC_URL=${saleorPublicUrl}`,
+      `SALEOR_TUNNEL_HOST=${new URL(saleorPublicUrl).hostname}`,
+    );
+  }
   await mkdir(generatedDirectory, { recursive: true });
-  await writeFile(
-    generatedEnvFile,
-    `PUBLIC_BASE_URL=${publicBaseUrl}\nE2E_STOREFRONT_URL=${storefrontUrl}\n`,
-  );
-  return { publicBaseUrl, storefrontUrl };
+  await writeFile(generatedEnvFile, `${env.join("\n")}\n`, { mode: 0o600 });
+  return { publicBaseUrl, storefrontUrl, saleorPublicUrl };
 }
 
 export async function waitForPublicUrl(url: string, service: string) {

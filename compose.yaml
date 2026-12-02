@@ -5,9 +5,9 @@ x-saleor: &saleor
     DATABASE_URL: postgres://saleor:saleor@postgres/saleor
     CACHE_URL: redis://valkey:6379/0
     CELERY_BROKER_URL: redis://valkey:6379/1
-    PUBLIC_URL: http://saleor-api.saleor.test:8000/
+    PUBLIC_URL: ${SALEOR_PUBLIC_URL:-http://saleor-api.saleor.test:8000/}
     DASHBOARD_URL: http://localhost:${SALEOR_DASHBOARD_PORT:-9000}/
-    ALLOWED_HOSTS: localhost,127.0.0.1,saleor-api,saleor-api.saleor.test
+    ALLOWED_HOSTS: localhost,127.0.0.1,saleor-api,saleor-api.saleor.test${SALEOR_TUNNEL_HOST:+,${SALEOR_TUNNEL_HOST}}
     DEFAULT_FROM_EMAIL: noreply@example.test
     DEFAULT_CHANNEL_SLUG: default-channel
     SECRET_KEY: saleor-local-development
@@ -175,6 +175,11 @@ services:
     image: cloudflare/cloudflared:2026.10.7
     profiles: [e2e]
     command: ["tunnel", "--no-autoupdate", "--protocol", "http2", "--url", "http://storefront:5173"]
+
+  cloudflared-saleor:
+    image: cloudflare/cloudflared:2026.10.7
+    profiles: [e2e]
+    command: ["tunnel", "--no-autoupdate", "--protocol", "http2", "--url", "http://saleor-api:8000"]
 
   playwright:
     image: mcr.microsoft.com/playwright:v1.59.1-noble
