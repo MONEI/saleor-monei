@@ -92,10 +92,14 @@ export function useConnect(
         setAttempt(undefined);
       } else if (data.type === requestDashboardToken && !hasRequestedToken && bridge) {
         hasRequestedToken = true;
-        // NotifyReady requests a handshake with the Dashboard's current token.
-        await bridge.dispatch(actions.NotifyReady()).catch(() => undefined);
+        // Request a fresh token without waiting for the SDK's full acknowledgement timeout.
+        await Promise.race([
+          bridge.dispatch(actions.NotifyReady()).catch(() => undefined),
+          new Promise<void>((resolve) => setTimeout(resolve, 1_500)),
+        ]);
         if (controller.signal.aborted) return;
         const { token, saleorApiUrl } = bridge.getState();
+        if (!token) return;
         popup.postMessage({ type: dashboardToken, state, token, saleorApiUrl }, origin);
       }
     }

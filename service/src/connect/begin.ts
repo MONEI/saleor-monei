@@ -61,7 +61,7 @@ if (!opener || opener.closed) {
   timer = setTimeout(() => {
     window.removeEventListener("message", receive);
     fail("The Saleor dashboard did not respond. Start Connect again.");
-  }, 10000);
+  }, 12000);
   opener.postMessage({ type: ${JSON.stringify(requestDashboardToken)}, state }, origin);
 }
 `,
