@@ -1,0 +1,50 @@
+subscription ListStoredPaymentMethods {
+  event {
+    ... on ListStoredPaymentMethods {
+      ...WebhookContext
+      user {
+        ...CustomerIdentity
+      }
+      channel {
+        id
+      }
+    }
+  }
+}
+
+subscription StoredPaymentMethodDeleteRequested {
+  event {
+    ... on StoredPaymentMethodDeleteRequested {
+      ...WebhookContext
+      paymentMethodId
+      user {
+        ...CustomerIdentity
+      }
+      channel {
+        id
+      }
+    }
+  }
+}
+
+subscription CustomerDeleted {
+  event {
+    ... on CustomerDeleted {
+      ...WebhookContext
+      user {
+        ...CustomerIdentity
+      }
+    }
+  }
+}
+
+subscription AccountDeleted {
+  event {
+    ... on AccountDeleted {
+      ...WebhookContext
+      user {
+        ...CustomerIdentity
+      }
+    }
+  }
+}

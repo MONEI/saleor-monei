@@ -1,0 +1,45 @@
+fragment WebhookContext on Event {
+  version
+  issuingPrincipal {
+    __typename
+    ... on User {
+      id
+    }
+    ... on App {
+      id
+    }
+  }
+  recipient {
+    id
+  }
+}
+
+fragment PaymentAddress on Address {
+  firstName
+  lastName
+  streetAddress1
+  streetAddress2
+  city
+  countryArea
+  postalCode
+  country {
+    code
+  }
+  phone
+}
+
+fragment PaymentCustomer on User {
+  id
+  dateJoined
+  email
+  firstName
+  lastName
+  defaultBillingAddress {
+    phone
+  }
+}
+
+fragment CustomerIdentity on User {
+  id
+  dateJoined
+}

@@ -1,8 +1,12 @@
 node_modules/
-.next/
 dist/
 .env
 .env.local
+.saleor-app-auth.json
 *.tsbuildinfo
 coverage/
-.saleor-app-auth.json
+.serverless/
+.esbuild/
+e2e/.generated/
+e2e/playwright-report/
+e2e/test-results/
