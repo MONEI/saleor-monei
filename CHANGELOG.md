@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+### Fixed
+
+- Add the MIT license to the `@monei-js/saleor` package metadata.
+
 ## 1.0.0
 
 ### Breaking changes
