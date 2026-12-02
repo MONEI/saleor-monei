@@ -28,8 +28,8 @@ beforeEach(() => {
 
 afterEach(() => rmSync(directory, { recursive: true, force: true }));
 
-function scan(logs = "") {
-  return spawnSync(process.execPath, [script], {
+function scan(logs = "", args: string[] = []) {
+  return spawnSync(process.execPath, [script, ...args], {
     cwd: directory,
     env: { ...process.env, MONEI_TEST_API_KEY: key },
     input: logs,
@@ -47,6 +47,13 @@ it("fails for app log leaks and masks the test key, buyer email and both tunnel 
   expect(status).toBe(1);
   expect(stdout).toContain("Log line [masked] [masked] [masked] [masked]");
   expect(stderr).toContain("App logs contain: MONEI test API key, buyer email, app tunnel host, storefront tunnel host");
+});
+
+it("masks a Saleor quick tunnel and the test key in remote runner output before seeding", () => {
+  rmSync(join(directory, ".generated"), { recursive: true });
+  const { status, stdout } = scan(`Setup failed for https://saleor-fixture.trycloudflare.com with ${key}`, ["--runner"]);
+  expect(status).toBe(0);
+  expect(stdout).toBe("[e2e] Setup failed for https://[masked] with [masked]\n");
 });
 
 it("allows trace URLs for the app and storefront tunnels", () => {

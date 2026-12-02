@@ -4,10 +4,12 @@ import { text } from "node:stream/consumers";
 import { parseEnv } from "node:util";
 import { unzipSync } from "fflate";
 import { buyerEmail, type SeedData } from "./seed.ts";
+import { quickTunnelHost } from "./tunnel.ts";
 
 type SensitiveValue = readonly [label: string, value: string];
 
-const artifactDirectories = ["playwright-report", "test-results"];
+const isRunnerOnly = process.argv[2] === "--runner";
+const artifactDirectories = isRunnerOnly ? [".generated/smoke-results"] : ["playwright-report", "test-results"];
 const reportDataTag = '<template id="playwrightReportBase64">data:application/zip;base64,';
 
 function artifactLeaks(values: SensitiveValue[]) {
@@ -50,6 +52,7 @@ function artifactLeaks(values: SensitiveValue[]) {
 function printMaskedLogs(source: string, logs: string, values: SensitiveValue[]) {
   let masked = logs;
   for (const [, value] of values) masked = masked.replaceAll(value, "[masked]");
+  masked = masked.replaceAll(quickTunnelHost, "[masked]");
   for (const line of masked.trimEnd().split("\n")) {
     if (line) console.log(`[${source}] ${line}`);
   }
@@ -62,8 +65,9 @@ async function scan() {
     return false;
   }
 
-  const appLogs = await text(process.stdin);
-  const runnerLogs = process.argv[2] ? readFileSync(process.argv[2], "utf8") : "";
+  const stdin = await text(process.stdin);
+  const appLogs = isRunnerOnly ? "" : stdin;
+  const runnerLogs = isRunnerOnly ? stdin : process.argv[2] ? readFileSync(process.argv[2], "utf8") : "";
   const seedPath = ".generated/seed.json";
   const seed = existsSync(seedPath) ? (JSON.parse(readFileSync(seedPath, "utf8")) as SeedData) : undefined;
   const tunnelPath = ".generated/app.env";
@@ -74,6 +78,7 @@ async function scan() {
   const appChecks: SensitiveValue[] = [keyCheck, ["buyer email", email]];
   for (const [label, url] of [
     ["app tunnel host", tunnels.PUBLIC_BASE_URL],
+    ["Saleor tunnel host", tunnels.SALEOR_PUBLIC_URL],
     ["storefront tunnel host", tunnels.E2E_STOREFRONT_URL],
   ] as const) {
     if (url) appChecks.push([label, new URL(url).hostname]);

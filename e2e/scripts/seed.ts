@@ -47,7 +47,10 @@ export async function readSeed(): Promise<SeedData> {
   return JSON.parse(await readFile(seedFile, "utf8")) as SeedData;
 }
 
-export async function seed({ saleorApiUrl, manifestUrl, staff, buyer }: SeedOptions) {
+export async function seed(
+  { saleorApiUrl, manifestUrl, staff, buyer }: SeedOptions,
+  { isRemote }: { isRemote: boolean },
+) {
   const graphql = saleorClient(saleorApiUrl, (await loginSession(saleorApiUrl, staff)).token);
   const mutate = saleorMutation(graphql);
 
@@ -187,7 +190,9 @@ export async function seed({ saleorApiUrl, manifestUrl, staff, buyer }: SeedOpti
   if (!app) throw new Error("The MONEI app is not active in Saleor");
 
   const channelMap = Object.fromEntries(createdChannels.map(({ slug, id }) => [slug, id]));
-  await seedPaymentConfig(saleorApiUrl, app.id, [channelMap["eur-charge"], channelMap["eur-authorize"]]);
+  if (!isRemote) {
+    await seedPaymentConfig(saleorApiUrl, app.id, [channelMap["eur-charge"], channelMap["eur-authorize"]]);
+  }
 
   return {
     appId: app.id,
