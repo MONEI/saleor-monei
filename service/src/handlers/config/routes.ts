@@ -60,9 +60,16 @@ export function createConfigHandler({
       orderIdPrefix,
       credentials,
       connectAttemptId,
+      connectSummary,
     }: Pick<
       Config,
-      "name" | "mode" | "methods" | "orderIdPrefix" | "credentials" | "connectAttemptId"
+      | "name"
+      | "mode"
+      | "methods"
+      | "orderIdPrefix"
+      | "credentials"
+      | "connectAttemptId"
+      | "connectSummary"
     >,
   ) {
     const credential = credentials[mode];
@@ -73,6 +80,7 @@ export function createConfigHandler({
       methods,
       orderIdPrefix,
       connectAttemptId,
+      connectSummary,
       credential: credential && {
         type: credential.secret ? "connect" : "manual",
         mode,

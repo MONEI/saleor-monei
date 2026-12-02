@@ -29,11 +29,11 @@ export function useConnect(
 ) {
   const [attempt, setAttempt] = useState<Attempt>();
   const [isOpening, setIsOpening] = useState(false);
-  const [isConnected, setIsConnected] = useState(false);
+  const [resultMessage, setResultMessage] = useState<string>();
 
   async function start(input: StartInput) {
     if (!request || isOpening || attempt) return;
-    setIsConnected(false);
+    setResultMessage(undefined);
     onError("");
 
     // Reserve the popup while handling the click so the browser allows it to open.
@@ -115,7 +115,7 @@ export function useConnect(
       if (controller.signal.aborted) return;
       if (config?.connectAttemptId === attemptId) {
         onComplete(config, { created: isCreating });
-        setIsConnected(true);
+        setResultMessage(config.connectSummary ?? "MONEI credentials saved.");
         setAttempt(undefined);
       } else if (Date.now() >= expiresAt) {
         onError("The connection could not be confirmed. Check the MONEI window or try again.");
@@ -144,7 +144,7 @@ export function useConnect(
     start,
     opening: isOpening,
     pending: attempt !== undefined,
-    connected: isConnected,
+    resultMessage,
     dismiss: () => setAttempt(undefined),
   };
 }

@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
 import { Connect, ConnectException } from "@monei-js/node-sdk";
 import type { SaleorApp } from "@saleor/app-sdk/saleor-app";
 import { z } from "zod";
@@ -12,32 +12,24 @@ import type { Env } from "../env.ts";
 import { createMoneiClients } from "../monei/client.ts";
 import { readCredentialAccount } from "../monei/credentials.ts";
 import { requireDashboardInstallation } from "../handlers/config/dashboard.ts";
+import { log } from "../log.ts";
+import { getConnectLineText, type ConnectLine } from "./messages.ts";
 
 export const connectState = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 export const getNonceCookieName = (state: string) => `__Host-monei-connect-${state}`;
 
+const brokerProblems = new Map([
+  ["not_approved", "Live keys are available after MONEI approves your account."],
+  ["master_disallowed", "The main account does not allow this connection."],
+  ["no_test_account", "This MONEI account has no test account."],
+  ["ineligible", "This MONEI account is ineligible to connect."],
+  ["temporarily_unavailable", "MONEI Connect is temporarily unavailable. Try again later."],
+]);
+const brokerCodePattern = /^(?!(?:mk|mksec|pk|sk)_)[a-z][a-z_]{0,63}$/;
+const genericProblem = "MONEI could not complete the connection. Start Connect again.";
+
 export function hashConnectValue(value: string) {
   return createHash("sha256").update(value).digest("base64url");
-}
-
-export function renderConnectPage(message: string, script?: string, status = 200) {
-  const nonce = randomBytes(18).toString("base64");
-  const text = message.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-  return new Response(
-    `<!doctype html><html lang="en"><meta charset="utf-8"><title>Connect with MONEI</title>
-<main><h1>Connect with MONEI</h1><p id="status" role="status">${text}</p></main>
-${script ? `<script nonce="${nonce}">${script}</script>` : ""}</html>`,
-    {
-      status,
-      headers: {
-        "content-type": "text/html; charset=utf-8",
-        "cache-control": "no-store",
-        "referrer-policy": "no-referrer",
-        "content-security-policy": `default-src 'none'; script-src 'nonce-${nonce}'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
-        "x-content-type-options": "nosniff",
-      },
-    },
-  );
 }
 
 export function createConnectService(
@@ -83,19 +75,21 @@ export function createConnectService(
       redirectUri,
       env.MONEI_CONNECT_URL,
     );
-    const refusedModes = modes.filter((mode) => offer.errors?.[mode]);
-    if (refusedModes.length) {
-      throw new ConnectFailure(
-        `MONEI could not issue credentials for ${refusedModes.join(" and ")} mode.`,
-        502,
-      );
-    }
-
     const getClientForKey = createMoneiClients(undefined, deadline);
     const credentials: Partial<Record<Mode, { accountId: string; key: string; secret: string }>> =
       {};
-    await Promise.all(
-      modes.map(async (mode) => {
+    const results = await Promise.all(
+      modes.map(async (mode): Promise<ConnectLine | undefined> => {
+        const brokerCode = offer.errors?.[mode];
+        if (brokerCode) {
+          log("info", "connect_mode_refused", {
+            installationId,
+            configId,
+            mode,
+            code: brokerCodePattern.test(brokerCode) ? brokerCode : "generic",
+          });
+          return { mode, problem: brokerProblems.get(brokerCode) ?? genericProblem };
+        }
         const offered = offer[mode];
         if (!offered) return;
         const { apiKey, signingSecret, accountId } = offered;
@@ -105,21 +99,26 @@ export function createConnectService(
           signingSecret.length <= 6 ||
           !signingSecret.startsWith("mksec_")
         ) {
-          throw new ConnectFailure(`MONEI returned invalid credentials for ${mode} mode.`, 502);
+          return { mode, problem: `MONEI returned invalid credentials for ${mode} mode.` };
         }
 
         const account = await readCredentialAccount(getClientForKey(apiKey)).catch(() => undefined);
         if (account?.accountId !== accountId || account.livemode !== (mode === "live")) {
-          throw new ConnectFailure(`MONEI could not verify the credentials for ${mode} mode.`, 502);
+          return { mode, problem: `MONEI could not verify the credentials for ${mode} mode.` };
         }
         const [key, secret] = await Promise.all([encrypt(apiKey), encrypt(signingSecret)]);
         credentials[mode] = { accountId: account.accountId, key, secret };
+        return { mode };
       }),
     );
+    const lines = results.filter((line) => line !== undefined);
+    const isConnected = lines.some(({ problem }) => problem === undefined);
+    if (!isConnected) return { isConnected, lines };
 
     const fields = {
       credentials,
       connectAttemptId: hashConnectValue(state),
+      connectSummary: lines.map(getConnectLineText).join(" "),
     };
     const check = installations.buildWriteCheck(installationId, attempt);
     if (draft) {
@@ -127,6 +126,7 @@ export function createConnectService(
     } else {
       await configs.update(installationId, configId, fields, check);
     }
+    return { isConnected, lines };
   }
 
   return {

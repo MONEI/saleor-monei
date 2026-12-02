@@ -32,6 +32,7 @@ const configFields = item({
   ...configAttributes,
   credentials: map({ test: credential.optional(), live: credential.optional() }),
   connectAttemptId: string().optional(),
+  connectSummary: string().optional(),
 });
 
 const configPrefix = "CONFIG#";
