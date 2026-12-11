@@ -9,8 +9,6 @@ plugins:
 params:
   default:
     connectUrl: ${env:MONEI_CONNECT_URL, 'https://oauth.monei.com'}
-  dev:
-    connectUrl: ${env:MONEI_CONNECT_URL, 'https://connect.example.invalid'}
 
 custom:
   esbuild:
