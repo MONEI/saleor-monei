@@ -6,6 +6,7 @@ import { isTwoDecimalCurrency, toMinorUnits } from "../money.ts";
 import { createOrderId, readSaleorSourceUuid } from "../orderId.ts";
 import type { Env } from "../env.ts";
 import type { TransactionFlowStrategyEnum } from "../saleor/generated.ts";
+import { saleorId } from "../saleor/id.ts";
 
 export const transactionData = z.strictObject({
   method: z.enum(paymentMethods),
@@ -18,7 +19,7 @@ export const transactionData = z.strictObject({
 
 export const sessionAction = z.enum(["CHARGE", "AUTHORIZATION"]);
 export const sessionTransaction = z.object({
-  id: z.string().min(1),
+  id: saleorId,
   chargedAmount: z.object({ amount: z.number().nonnegative() }),
   refundedAmount: z.object({ amount: z.number().nonnegative() }).optional(),
 });
@@ -48,7 +49,7 @@ export const initializePayload = z.object({
   sourceObject: z.object({
     __typename: z.enum(["Checkout", "Order"]),
     id: z.string(),
-    channel: z.object({ id: z.string(), slug: z.string() }),
+    channel: z.object({ id: saleorId, slug: z.string() }),
     email: z.string().nullish(),
     user: customerIdentity
       .extend({

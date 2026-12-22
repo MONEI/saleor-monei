@@ -11,7 +11,7 @@ export async function getDashboardInstallation(
 ) {
   const token = request.headers.get(SALEOR_AUTHORIZATION_BEARER_HEADER);
   const saleorApiUrl = request.headers.get(SALEOR_API_URL_HEADER);
-  if (!token || !saleorApiUrl || saleorApiUrl.length > 2_048) return;
+  if (!token || !saleorApiUrl || Buffer.byteLength(saleorApiUrl) > 2_048) return;
 
   const auth = await apl.get(saleorApiUrl);
   if (!auth?.jwks) return;
