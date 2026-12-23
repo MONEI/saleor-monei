@@ -66,7 +66,7 @@ export function createWebhooks(apl: APL, installations: ReturnType<typeof create
         if (
           !signature ||
           !saleorApiUrl ||
-          saleorApiUrl.length > 2_048 ||
+          Buffer.byteLength(saleorApiUrl) > 2_048 ||
           request.headers.get(SALEOR_EVENT_HEADER) !== event.toLowerCase()
         ) {
           return new Response("Invalid Saleor webhook headers", { status: 400 });

@@ -2,10 +2,11 @@ import { z } from "zod";
 import { getInstallationId } from "../../db/installations.ts";
 import { allowsCurrency } from "../../payments/createRequest.ts";
 import type { SessionRepository } from "../../payments/session.ts";
+import { saleorId } from "../../saleor/id.ts";
 import type { SaleorWebhookHandler } from "../../saleor/webhooks.ts";
 
 const source = z.object({
-  channel: z.object({ id: z.string(), currencyCode: z.string() }),
+  channel: z.object({ id: saleorId, currencyCode: z.string() }),
 });
 
 export function createPaymentGatewayInitializeSessionHandler(

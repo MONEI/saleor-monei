@@ -35,10 +35,6 @@ phases:
         PUBLIC_BASE_URL="$(deployment_parameter public-base-url)"
         ALARM_TOPIC_ARN="$(deployment_parameter alarm-topic-arn)"
         export APP_DOMAIN APP_CERTIFICATE_ARN PUBLIC_BASE_URL ALARM_TOPIC_ARN
-        if [[ "$STAGE" == dev ]]; then
-          MONEI_CONNECT_URL="$(deployment_parameter connect-url)"
-          export MONEI_CONNECT_URL
-        fi
 
         pnpm --dir service exec osls deploy --stage "$STAGE"
         pnpm build:ui

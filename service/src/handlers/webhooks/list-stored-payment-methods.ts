@@ -4,11 +4,12 @@ import { getInstallationId } from "../../db/installations.ts";
 import { log } from "../../log.ts";
 import { createMoneiClients } from "../../monei/client.ts";
 import type { SessionRepository } from "../../payments/session.ts";
+import { saleorId } from "../../saleor/id.ts";
 import type { SaleorWebhookHandler } from "../../saleor/webhooks.ts";
 
 export const customerChannel = z.object({
   user: customerIdentity,
-  channel: z.object({ id: z.string().min(1) }),
+  channel: z.object({ id: saleorId }),
 });
 
 export async function getCustomerChannelContext(

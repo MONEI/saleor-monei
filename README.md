@@ -136,11 +136,10 @@ For CodeBuild, set `STAGE` to `dev` or `prod` and grant the build role access to
 | `certificate-arn` | `APP_CERTIFICATE_ARN` | ACM certificate ARN from `us-east-1` |
 | `public-base-url` | `PUBLIC_BASE_URL` | HTTPS origin of the app, such as `https://pay.example.com` |
 | `alarm-topic-arn` | `ALARM_TOPIC_ARN` | Existing SNS topic for CloudWatch alarms |
-| `connect-url` | `MONEI_CONNECT_URL` | Connect broker origin for the dev stage |
 
 For a manual deployment, export `APP_DOMAIN`, `APP_CERTIFICATE_ARN`, and `PUBLIC_BASE_URL`. Set `AWS_DEFAULT_REGION` to the deployment region.
 
-The production stage uses the public Connect broker by default. Set `MONEI_CONNECT_URL` to use a different broker. For a manual deployment, `ALARM_TOPIC_ARN` is optional. Set it if you have an SNS topic that permits CloudWatch to publish. Otherwise, subscribe to the topic in the stack's `CriticalAlarmTopicArn` output.
+All stages use the public Connect broker by default. Set `MONEI_CONNECT_URL` to use a different broker. For a manual deployment, `ALARM_TOPIC_ARN` is optional. Set it if you have an SNS topic that permits CloudWatch to publish. Otherwise, subscribe to the topic in the stack's `CriticalAlarmTopicArn` output.
 
 ```sh
 corepack enable pnpm
