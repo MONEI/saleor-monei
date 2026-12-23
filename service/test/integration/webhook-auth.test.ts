@@ -80,3 +80,63 @@ it("keeps a completed registration when verification has already read the old AP
     await register();
   }
 });
+
+const oversized = "x".repeat(2_000);
+const customer = { id: "customer", dateJoined: "2026-01-01T00:00:00Z" };
+const amounts = { chargedAmount: { amount: 0 } };
+const action = { actionType: "CHARGE", amount: 18, currency: "EUR" };
+const sessionData = { method: "card", flow: "hosted", returnUrl: "https://shop.example.test/return" };
+
+it.each([
+  ["payment-gateway-initialize-session", { sourceObject: { channel: { id: oversized, currencyCode: "EUR" } } }, 200],
+  [
+    "transaction-initialize-session",
+    {
+      action,
+      data: sessionData,
+      transaction: { id: oversized, ...amounts },
+      sourceObject: { __typename: "Checkout", id: "checkout", channel: { id: "channel", slug: "channel" } },
+    },
+    200,
+  ],
+  [
+    "transaction-initialize-session",
+    {
+      action,
+      data: sessionData,
+      transaction: { id: "transaction", ...amounts },
+      sourceObject: { __typename: "Checkout", id: "checkout", channel: { id: oversized, slug: "channel" } },
+    },
+    200,
+  ],
+  ["transaction-process-session", { action, transaction: { id: oversized, ...amounts } }, 200],
+  ["transaction-charge-requested", { action, transaction: { id: oversized } }, 200],
+  ["transaction-cancelation-requested", { action, transaction: { id: oversized } }, 200],
+  [
+    "transaction-refund-requested",
+    { action, transaction: { id: oversized }, idempotencyKey: "refund" },
+    200,
+  ],
+  ["list-stored-payment-methods", { user: customer, channel: { id: oversized } }, 200],
+  [
+    "stored-payment-method-delete-requested",
+    { user: customer, channel: { id: oversized }, paymentMethodId: "card" },
+    200,
+  ],
+  ["customer-deleted", { user: { ...customer, id: oversized } }, 204],
+  ["account-deleted", { user: { ...customer, id: oversized } }, 204],
+])("%s refuses an ID too long for a DynamoDB key without an error", async (event, payload, status) => {
+  const logs = vi.spyOn(console, "error").mockImplementation(() => {});
+  expect((await webhook(event, payload)).status).toBe(status);
+  expect(logs).not.toHaveBeenCalled();
+});
+
+it("rejects a non-ASCII API URL too long for a DynamoDB key", async () => {
+  const logs = vi.spyOn(console, "error").mockImplementation(() => {});
+  const signer = await createSaleorWebhookSigner(saleorApiUrl);
+  const init = await signer.request(gatewayEvent, gatewayPayload);
+  const headers = new Headers(init.headers);
+  headers.set("saleor-api-url", `${saleorApiUrl}${"é".repeat(1_500)}`);
+  expect((await request(gatewayPath, { ...init, headers })).status).toBe(400);
+  expect(logs).not.toHaveBeenCalled();
+});

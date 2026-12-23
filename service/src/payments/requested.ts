@@ -9,10 +9,11 @@ import { createMoneiClients } from "../monei/client.ts";
 import { actionPayment } from "../monei/payment.ts";
 import { toMajorUnits, toMinorUnits } from "../money.ts";
 import type { TransactionActionEnum } from "../saleor/generated.ts";
+import { saleorId } from "../saleor/id.ts";
 import type { SessionRepository } from "./session.ts";
 
 export const requestedPayload = z.object({
-  transaction: z.object({ id: z.string().min(1) }),
+  transaction: z.object({ id: saleorId }),
   action: z.object({ amount: z.number().nonnegative(), currency: z.string() }),
 });
 

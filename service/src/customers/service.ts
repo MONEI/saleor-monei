@@ -11,9 +11,10 @@ import { log } from "../log.ts";
 import { readMoneiHttpStatus } from "../monei/errors.ts";
 import { ReadCustomerIdentityDocument } from "../saleor/generated.ts";
 import type { SaleorClient } from "../saleor/client.ts";
+import { saleorId } from "../saleor/id.ts";
 
 export const customerIdentity = z.object({
-  id: z.string().min(1),
+  id: saleorId,
   dateJoined: z.iso.datetime({ offset: true }),
 });
 type CustomerIdentity = z.infer<typeof customerIdentity>;
