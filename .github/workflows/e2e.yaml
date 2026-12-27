@@ -1,8 +1,6 @@
 name: E2E
 
 on:
-  schedule:
-    - cron: '23 2 * * *'
   workflow_dispatch:
   workflow_call:
     secrets:
@@ -32,9 +30,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        saleor: >-
-          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-          && '["3.23", "latest-3.x"]' || '["3.23"]') }}
+        saleor: ['3.23', 'latest-3.x']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

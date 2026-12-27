@@ -44,7 +44,7 @@ To keep the test stack running between test runs, use `make e2e-start` once. Run
 
 The default Saleor version is 3.23. To test a different API version, set `SALEOR_VERSION`. To set the dashboard image tag separately, use `SALEOR_DASHBOARD_VERSION`.
 
-GitHub Actions uses the repository secrets `MONEI_TEST_API_KEY`, `PAYPAL_SANDBOX_EMAIL` and `PAYPAL_SANDBOX_PASSWORD`. It runs the end-to-end suite for eligible pull requests from this repository. Scheduled runs also test the latest stable Saleor 3.x release.
+GitHub Actions uses the repository secrets `MONEI_TEST_API_KEY`, `PAYPAL_SANDBOX_EMAIL` and `PAYPAL_SANDBOX_PASSWORD`. It runs the end-to-end suite only on pull requests from this repository that release: to `prod`, or from a branch with a name that starts with `release`, for example `release-1.0.2`. To run it on another branch, start the **E2E** workflow by hand. Each run tests Saleor 3.23 and the latest stable Saleor 3.x release.
 
 ## Test a deployed stage
 
@@ -61,6 +61,6 @@ Run `npm publish` from `packages/storefront` to publish the first version by han
 
 On npmjs.com, open the settings for `@monei-js/saleor`. Add a GitHub Actions trusted publisher. Set the organization to `MONEI`, the repository to `saleor-monei`, and the workflow filename to `publish.yml`. Allow direct `npm publish`.
 
-1. Increase the versions in `package.json`, `service/package.json`, and `packages/storefront/package.json`.
+1. On a `release-<version>` branch, increase the versions in `package.json`, `service/package.json`, and `packages/storefront/package.json`. Merge its pull request when the end-to-end suite is green.
 2. Publish a GitHub release with the tag `v<version>`.
 3. GitHub Actions publishes `@monei-js/saleor` to npm. Pre-release versions use the npm tag `next`.
