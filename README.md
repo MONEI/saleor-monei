@@ -46,7 +46,7 @@ The app requires Saleor 3.23 or later in the 3.x series.
 
 Each channel can use one configuration. Multiple channels can use the same configuration. Unmapped channels offer no MONEI payment methods. The app encrypts saved credentials.
 
-To connect an existing configuration, select **Connect with MONEI** or **Reconnect with MONEI** on its row. Connect saves the credentials MONEI supplies for each mode. The configuration's selected mode stays the same.
+On the app that MONEI hosts, select **Connect with MONEI** or **Reconnect with MONEI** on the row of an existing configuration to connect it. On your own host, select **Edit** and enter a MONEI API key. Connect saves the credentials MONEI supplies for each mode. The configuration's selected mode stays the same.
 
 The app adds the optional **Order ID prefix** to each MONEI `orderId`. Use up to eight letters, digits, underscores, or hyphens. Use different prefixes for stores that share a MONEI account.
 
