@@ -352,6 +352,10 @@ it.each([
   expect(logs.mock.calls.map(([entry]) => JSON.parse(entry).event)).toEqual(logged);
 });
 
+it("tells the page to hide Connect on a host that the default broker refuses", async () => {
+  expect(await list(tenantB)).toMatchObject({ canConnect: false });
+});
+
 it("keeps the full key and ciphertext out of the configuration list", async () => {
   const configId = await create(tenantB);
   const { configs: listed } = await list(tenantB);

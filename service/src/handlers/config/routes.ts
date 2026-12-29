@@ -43,6 +43,7 @@ export function createConfigHandler({
   installations,
   secrets,
   saleor,
+  canConnect,
 }: {
   apl: SaleorApp["apl"];
   configs: ReturnType<typeof createConfigs>;
@@ -50,6 +51,7 @@ export function createConfigHandler({
   installations: ReturnType<typeof createInstallations>;
   secrets: ReturnType<typeof createSecrets>;
   saleor: SaleorClient;
+  canConnect: boolean;
 }) {
   async function buildConfigView(
     configId: string,
@@ -110,6 +112,7 @@ export function createConfigHandler({
 
     const activeConfigs = new Set(entries.map(({ configId }) => configId));
     return respondJson({
+      canConnect,
       needsConfirmation: installation.needsConfirmation,
       discardingConfigs: installation.discardingConfigs === true,
       configs: await Promise.all(entries.map((entry) => buildConfigView(entry.configId, entry))),

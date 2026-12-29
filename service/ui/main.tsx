@@ -22,6 +22,7 @@ export type Config = ConfigFields & {
   connectSummary?: string;
 };
 type ConfigData = {
+  canConnect: boolean;
   configs: Config[];
   channels: { id: string; name: string; slug: string }[];
   mappings: { channelId: string; configId: string }[];
@@ -43,6 +44,7 @@ const api = new URL("api/config", window.location.href);
 function ConfigForm({
   config,
   busy,
+  canConnect,
   connecting,
   onSave,
   onConnect,
@@ -50,6 +52,7 @@ function ConfigForm({
 }: {
   config?: Config;
   busy: boolean;
+  canConnect: boolean;
   connecting: boolean;
   onSave: (values: ConfigFields & { key?: string }) => void;
   onConnect: (values: ConfigFields) => void;
@@ -130,7 +133,7 @@ function ConfigForm({
         </fieldset>
         <div className="actions">
           <Button type="submit">Save configuration</Button>
-          {!config && (
+          {!config && canConnect && (
             <Button type="submit" value="connect" variant="secondary" disabled={connecting}>
               Connect with MONEI
             </Button>
@@ -422,13 +425,15 @@ function Configuration() {
                       >
                         Edit
                       </Button>
-                      <Button
-                        variant="secondary"
-                        disabled={isBusy || connect.opening || connect.pending}
-                        onClick={() => void connect.start({ configId: config.configId })}
-                      >
-                        {config.credential?.type === "connect" ? "Reconnect with MONEI" : "Connect with MONEI"}
-                      </Button>
+                      {data.canConnect && (
+                        <Button
+                          variant="secondary"
+                          disabled={isBusy || connect.opening || connect.pending}
+                          onClick={() => void connect.start({ configId: config.configId })}
+                        >
+                          {config.credential?.type === "connect" ? "Reconnect with MONEI" : "Connect with MONEI"}
+                        </Button>
+                      )}
                       {config.credential && (
                         <Button
                           variant="secondary"
@@ -462,6 +467,7 @@ function Configuration() {
                   key={editing === "new" ? "new" : editing.configId}
                   config={editing === "new" ? undefined : editing}
                   busy={isBusy || connect.opening}
+                  canConnect={data.canConnect}
                   connecting={connect.pending}
                   onCancel={() => setEditing(undefined)}
                   onConnect={(config) => void connect.start({ config })}

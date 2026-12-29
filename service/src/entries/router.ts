@@ -13,7 +13,7 @@ import { createLocks } from "../db/locks.ts";
 import { createRefundMarkers } from "../db/refundMarkers.ts";
 import { createTransactions } from "../db/transactions.ts";
 import type { AppTable } from "../db/table.ts";
-import type { Env } from "../env.ts";
+import { canUseConnect, type Env } from "../env.ts";
 import { createMoneiCallbackHandler } from "../handlers/callbacks/monei.ts";
 import { createConfigHandler } from "../handlers/config/routes.ts";
 import { createManifestHandler } from "../handlers/manifest.ts";
@@ -69,7 +69,15 @@ export function createHandler(env: Env, table: AppTable) {
   const manifestWebhooks = Object.values(webhooks).map((webhook) =>
     webhook.getWebhookManifest(env.PUBLIC_BASE_URL),
   );
-  const handleConfig = createConfigHandler({ apl, configs, channels, installations, secrets, saleor });
+  const handleConfig = createConfigHandler({
+    apl,
+    configs,
+    channels,
+    installations,
+    secrets,
+    saleor,
+    canConnect: canUseConnect(env),
+  });
   const handleCallback = createMoneiCallbackHandler(configs, installations, repository, { apl, saleor });
   const connect = createConnectService(env, {
     apl,
