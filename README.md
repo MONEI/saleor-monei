@@ -153,7 +153,7 @@ pnpm build:ui
 3. Point the app hostname to `UiDistributionDomain`.
 4. Install the app from `<PUBLIC_BASE_URL>/api/manifest`.
 
-Connect requires a broker that supports the Saleor client. The broker must accept your app's HTTPS callback URL at `/api/connect/callback`. Use a manual API key if the broker refuses your hostname.
+**Connect with MONEI works only on the app that MONEI hosts.** On your own host, enter a MONEI API key in the configuration.
 
 ## Development
 
