@@ -139,7 +139,9 @@ For CodeBuild, set `STAGE` to `dev` or `prod` and grant the build role access to
 
 For a manual deployment, export `APP_DOMAIN`, `APP_CERTIFICATE_ARN`, and `PUBLIC_BASE_URL`. Set `AWS_DEFAULT_REGION` to the deployment region.
 
-All stages use the public Connect broker by default. Set `MONEI_CONNECT_URL` to use a different broker. For a manual deployment, `ALARM_TOPIC_ARN` is optional. Set it if you have an SNS topic that permits CloudWatch to publish. Otherwise, subscribe to the topic in the stack's `CriticalAlarmTopicArn` output.
+**Connect with MONEI works only on the app that MONEI hosts.** On your own host, enter a MONEI API key in the configuration.
+
+All stages use the public Connect broker by default, which accepts only the app that MONEI hosts. Set `MONEI_CONNECT_URL` to use a different broker. For a manual deployment, `ALARM_TOPIC_ARN` is optional. Set it if you have an SNS topic that permits CloudWatch to publish. Otherwise, subscribe to the topic in the stack's `CriticalAlarmTopicArn` output.
 
 ```sh
 corepack enable pnpm
@@ -152,8 +154,6 @@ pnpm build:ui
 2. Invalidate `/` and `/index.html` on `UiDistributionId`.
 3. Point the app hostname to `UiDistributionDomain`.
 4. Install the app from `<PUBLIC_BASE_URL>/api/manifest`.
-
-Connect requires a broker that supports the Saleor client. The broker must accept your app's HTTPS callback URL at `/api/connect/callback`. Use a manual API key if the broker refuses your hostname.
 
 ## Development
 
