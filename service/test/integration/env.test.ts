@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readEnv } from "../../src/env.ts";
+import { canUseConnect, readEnv } from "../../src/env.ts";
 
 describe("production startup", () => {
   it.each([
@@ -21,3 +21,20 @@ describe("production startup", () => {
     );
   });
 });
+
+it.each([
+  { baseUrl: "https://saleor.monei.com", connectUrl: undefined, isOffered: true },
+  { baseUrl: "https://pay.example.test", connectUrl: undefined, isOffered: false },
+  { baseUrl: "https://pay.example.test", connectUrl: "https://broker.example.test", isOffered: true },
+])(
+  "offers Connect only where the broker accepts the app: $baseUrl with broker $connectUrl",
+  ({ baseUrl, connectUrl, isOffered }) => {
+    const env = readEnv({
+      STAGE: "prod",
+      AWS_REGION: "eu-west-1",
+      PUBLIC_BASE_URL: baseUrl,
+      MONEI_CONNECT_URL: connectUrl,
+    });
+    expect(canUseConnect(env)).toBe(isOffered);
+  },
+);

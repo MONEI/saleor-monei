@@ -78,6 +78,8 @@ functions:
 
   config:
     handler: *lambdaHandler
+    environment: &connectEnvironment
+      MONEI_CONNECT_URL: ${param:connectUrl}
     events:
       - httpApi: ANY /api/config
       - httpApi: ANY /api/config/{proxy+}
@@ -96,8 +98,7 @@ functions:
   connect:
     handler: *lambdaHandler
     timeout: 40
-    environment:
-      MONEI_CONNECT_URL: ${param:connectUrl}
+    environment: *connectEnvironment
     events:
       - httpApi: ANY /api/connect/{proxy+}
     iamRoleStatements:
