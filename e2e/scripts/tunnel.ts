@@ -7,6 +7,9 @@ export const quickTunnelHost = /\b[a-z0-9-]+\.trycloudflare\.com\b/gi;
 const requestFailed = /failed to request quick tunnel|\b429\b/i;
 const registrationTimeout = 30_000;
 const retryDelays = [15_000, 30_000, 60_000];
+// Cloudflare can publish the DNS name of a new quick tunnel several minutes after it registers:
+// https://github.com/cloudflare/cloudflared/issues/1835
+const publicUrlTimeout = 15 * 60_000;
 
 type TunnelService = "cloudflared" | "cloudflared-saleor" | "cloudflared-storefront";
 
@@ -79,7 +82,7 @@ export async function startTunnels(appOrigin?: string) {
 }
 
 export async function waitForPublicUrl(url: string, service: string) {
-  const deadline = Date.now() + 60_000;
+  const deadline = Date.now() + publicUrlTimeout;
   while (Date.now() < deadline) {
     const response = await fetch(url, { signal: AbortSignal.timeout(5_000) }).catch(() => null);
     const ready = response?.ok;
